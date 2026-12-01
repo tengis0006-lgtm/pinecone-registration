@@ -1,68 +1,99 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { FormContainer } from "./components/FormContainer";
+import { useState } from "react";
+
+const INITIAL_INFO = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  age: "",
+};
+
+export default function Homepage() {
+  const [step, setstep] = useState(1);
+  const [personalInfo, setPersonalInfo] = useState(INITIAL_INFO);
+  const [isFinished, setIsFinished] = useState(false);
+
+  const handleOnchange = (event) => {
+    const { name, value } = event.target;
+    const newInfo = { ...personalInfo, [name]: value };
+    setPersonalInfo(newInfo);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (step === 3) {
+      setIsFinished(true);
+    } else {
+      setstep((prev) => prev + 1);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
+    <div className="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4">
+      <main className="w-full max-w-[460px] bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-slate-800">
+            PineCone-д бүртгүүлэх
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-1 text-sm text-slate-500">
+            Нийт 3 алхам · Одоогийн алхам {step}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        <form onSubmit={handleSubmit}>
+          {isFinished === false ? (
+            <FormContainer
+              step={step}
+              personalInfo={personalInfo}
+              handleOnchange={handleOnchange}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          ) : (
+            <div className="my-4 p-5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-slate-700 space-y-2">
+              <p className="font-semibold text-emerald-700 text-base mb-2">
+                ✓ Бүртгэл амжилттай дууслаа
+              </p>
+              <p className="text-sm">
+                <span className="text-slate-500">Нэр:</span>{" "}
+                <span className="font-medium">{personalInfo.firstName}</span>
+              </p>
+              <p className="text-sm">
+                <span className="text-slate-500">Овог:</span>{" "}
+                <span className="font-medium">{personalInfo.lastName}</span>
+              </p>
+              <p className="text-sm">
+                <span className="text-slate-500">Имэйл:</span>{" "}
+                <span className="font-medium">{personalInfo.email}</span>
+              </p>
+              <p className="text-sm">
+                <span className="text-slate-500">Утас:</span>{" "}
+                <span className="font-medium">{personalInfo.phone}</span>
+              </p>
+            </div>
+          )}
+
+          {!isFinished && (
+            <div className="mt-6 flex items-center gap-3">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setstep((prev) => prev - 1)}
+                  className="px-5 h-[48px] rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition cursor-pointer"
+                >
+                  ← БУЦАХ
+                </button>
+              )}
+              <button
+                className="flex-1 bg-emerald-600 text-white font-medium h-[48px] rounded-xl shadow-sm transition-all duration-200 hover:bg-emerald-700 active:scale-[0.98] cursor-pointer"
+                type="submit"
+              >
+                {step === 3 ? "ДУУСГАХ ✓" : "ДАРААГИЙН АЛХАМ →"}
+              </button>
+            </div>
+          )}
+        </form>
       </main>
     </div>
   );
